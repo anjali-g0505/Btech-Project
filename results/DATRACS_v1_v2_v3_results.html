@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DATRACS Results v1–v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one reading column, one table per pipeline =stage, v1 → v3 left to right, best value per row marked. */
+  --paper: #f6f7f5;
+  --surface: #ffffff;
+  --ink: #1d2422;
+  --muted: #5d6965;
+  --rule: #d9dfdc;
+  --accent: #1f6f5c;
+  --accent-soft: #e2efea;
+  --warn: #9a5b12;
+  --warn-soft: #fbf0e0;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  /* Light only, whatever the viewer's theme (user preference). */
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--font-body); }
+main { max-width: 920px; margin: 0 auto; padding: 40px 20px 64px; display: grid; gap: 34px; }
+h1, h2 { font-family: var(--font-display); font-weight: 650; text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 30px; }
+h2 { font-size: 21px; }
+h2 .stage { color: var(--accent); font-weight: 500; margin-right: 6px; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+section { display: grid; gap: 12px; }
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 12px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 210px; }
+thead th { font-weight: 600; font-size: 13px; color: var(--muted); background: var(--paper); }
+tbody tr:last-child td { border-bottom: 0; }
+td.best { font-weight: 600; color: var(--accent); }
+td.sub { padding-left: 26px; color: var(--muted); }
+tr.group td { background: var(--paper); font-weight: 600; font-size: 13px; color: var(--muted); text-align: left; }
+.note { font-size: 13.5px; color: var(--muted); }
+.flag { background: var(--warn-soft); color: var(--ink); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 4px; font-size: 14px; max-width: none; }
+.flag b { color: var(--warn); }
+.key { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 4px; display: grid; gap: 6px; }
+.key ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:grid;gap:10px">
+  <h1>DATRACS textile sorting: results of v1, v2 and v3</h1>
+  <p class="lede">Stage-by-stage comparison of the three runs of the 7-stage pipeline (S1 preprocessing → S7 XGBoost decision). Categories: Reuse, Upcycle, Downcycle, Energy Recovery. Best value in each row is marked in colour.</p>
+</header>
+
+<div class="flag"><b>Comparability.</b> v2 and v3 use the same dataset and the same held-out test set C (4,746 garments), so they compare directly. v1 used an older, smaller dataset (224 px, black background) with a different test set C (3,232 garments); compare v1 only by trend. The defect-detector test sets also differ: v1/v2 used 7 images from a split that leaked flipped copies, v3 uses 363 images from a group-aware split.</div>
+
+<section>
+  <h2>Run setup</h2>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>v1</th><th>v2</th><th>v3</th></tr></thead>
+    <tbody>
+      <tr><td>Platform</td><td>Colab, T4</td><td>Kaggle, T4</td><td>Kaggle, T4</td></tr>
+      <tr><td>Garment dataset</td><td>Second-hand fashion, 21,541</td><td>Front-only RGB, 31,638</td><td>same as v2</td></tr>
+      <tr><td>Image format</td><td>224 px, black bg</td><td>1080×1920, white bg</td><td>same as v2</td></tr>
+      <tr><td>Split: CNN train / val · XGBoost (B) · test (C)</td><td>11,631 / 1,293 · 5,385 · 3,232</td><td>17,083 / 1,899 · 7,910 · 4,746</td><td>same as v2</td></tr>
+      <tr><td>Test C mix: Reuse / Downcycle / Upcycle / Energy Rec.</td><td>2,879 / 304 / 38 / 11</td><td>4,362 / 328 / 43 / 13</td><td>same as v2</td></tr>
+      <tr><td>Total run time</td><td>–</td><td>≈1.7 h</td><td>4.8 h</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The classes are highly imbalanced: 92% of test garments are Reuse, and Energy Recovery has only 13 test examples.</p>
+</section>
+
+<section>
+  <h2><span class="stage">S1</span>Preprocessing (Retinex, CLAHE, Gabor)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>v1</th><th>v2</th><th>v3</th></tr></thead>
+    <tbody>
+      <tr><td>Images cached</td><td>12,924</td><td>18,982</td><td>18,982 × 2 versions</td></tr>
+      <tr><td>Cache resolution</td><td>224 px</td><td>300 px</td><td>512 px</td></tr>
+      <tr><td>Cache time</td><td>610 s</td><td>1,436 s</td><td>1,656 s</td></tr>
+    </tbody>
+  </table></div>
+  <p>v3 added an ablation: Stage 2 was trained twice, on enhanced and on plain (un-enhanced) images. Validation results at the saved checkpoint:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>v3 Stage-2 validation</th><th>Enhanced (S1 on)</th><th>Plain (S1 off)</th></tr></thead>
+    <tbody>
+      <tr><td>Fabric accuracy</td><td class="best">0.604</td><td>0.603</td></tr>
+      <tr><td>Fabric macro-F1</td><td class="best">0.418</td><td>0.399</td></tr>
+      <tr><td>Stain AUC</td><td class="best">0.680</td><td>0.676</td></tr>
+      <tr><td>Hole AUC</td><td class="best">0.686</td><td>0.659</td></tr>
+      <tr><td>Pilling AUC</td><td>0.675</td><td class="best">0.678</td></tr>
+      <tr><td>Usage balanced accuracy</td><td>0.250</td><td class="best">0.263</td></tr>
+      <tr><td>Condition MAE (1–5)</td><td>0.879</td><td class="best">0.875</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Enhancement helped fabric and hole detection. The run chose "plain" because its combined score was 0.004 higher, and that came entirely from the usage head, which was stuck predicting Reuse (see S2). The test-set results below therefore use the plain model.</p>
+</section>
+
+<section>
+  <h2><span class="stage">S2</span>Fabric model (EfficientNet-B3)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Test set C</th><th>v1</th><th>v2</th><th>v3</th></tr></thead>
+    <tbody>
+      <tr><td>Input size</td><td>224 px</td><td>300 px</td><td>512 px</td></tr>
+      <tr><td>Fabric accuracy</td><td>0.570</td><td>0.590</td><td class="best">0.621</td></tr>
+      <tr><td>Fabric macro-F1</td><td>0.352</td><td>0.391</td><td class="best">0.429</td></tr>
+      <tr class="group"><td colspan="4">Per-fabric F1</td></tr>
+      <tr><td class="sub">Cotton</td><td>0.682</td><td>0.692</td><td class="best">0.722</td></tr>
+      <tr><td class="sub">Denim</td><td>0.820</td><td>0.843</td><td class="best">0.855</td></tr>
+      <tr><td class="sub">Polyester</td><td>0.578</td><td>0.636</td><td class="best">0.676</td></tr>
+      <tr><td class="sub">Mixed fabric</td><td>0.304</td><td>0.332</td><td class="best">0.368</td></tr>
+      <tr><td class="sub">Other</td><td>0.432</td><td>0.438</td><td class="best">0.477</td></tr>
+      <tr><td class="sub">Wool</td><td>0.000</td><td>0.187</td><td class="best">0.190</td></tr>
+      <tr><td class="sub">Linen</td><td>0.000</td><td>0.000</td><td class="best">0.143</td></tr>
+      <tr><td class="sub">Silk</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+      <tr class="group"><td colspan="4">Condition heads (validation)</td></tr>
+      <tr><td class="sub">Stain AUC</td><td>0.638</td><td>0.667</td><td class="best">0.676</td></tr>
+      <tr><td class="sub">Hole AUC</td><td>0.656</td><td class="best">0.662</td><td>0.659</td></tr>
+      <tr><td class="sub">Pilling AUC</td><td>0.632</td><td>0.668</td><td class="best">0.678</td></tr>
+      <tr><td class="sub">Condition score MAE, 1–5 (test)</td><td>–</td><td class="best">0.86</td><td class="best">0.86</td></tr>
+      <tr><td class="sub">Condition exact after rounding (test)</td><td>–</td><td class="best">35.4%</td><td>34.6%</td></tr>
+      <tr class="group"><td colspan="4">Usage head used alone as the sorter (test)</td></tr>
+      <tr><td class="sub">Accuracy</td><td>–</td><td>0.883</td><td class="best">0.918</td></tr>
+      <tr><td class="sub">Balanced accuracy</td><td>–</td><td class="best">0.276</td><td>0.256</td></tr>
+      <tr><td class="sub">Macro-F1</td><td>–</td><td class="best">0.224</td><td>0.200</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The usage and condition heads were added in v2. In v3 the usage head collapsed to predicting almost only Reuse: validation balanced accuracy stayed near 0.25 for the whole run. The rare-class sampler still drew 70% Reuse per batch, and v3 had dropped the class weights from the usage loss.</p>
+</section>
+
+<section>
+  <h2><span class="stage">S3</span>Non-textile components (YOLO-World, TPF)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Test set C</th><th>v1</th><th>v2</th><th>v3</th></tr></thead>
+    <tbody>
+      <tr><td>Mean TPF (textile purity factor)</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+      <tr><td>Lowest TPF</td><td>0.951</td><td>0.920</td><td>0.920</td></tr>
+      <tr><td>Garments with TPF &lt; 0.99</td><td>–</td><td>0.5%</td><td>0.5%</td></tr>
+      <tr><td>Mean component confidence</td><td>0.990</td><td>0.984</td><td>0.984</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Stage 3 was not changed between versions. TPF is still effectively constant, so it carries almost no information for the decision on this dataset. In v1, every garment pattern group averaged TPF 1.0.</p>
+</section>
+
+<section>
+  <h2><span class="stage">S4</span>Defect detection (YOLOv8)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>v1</th><th>v2</th><th>v3</th></tr></thead>
+    <tbody>
+      <tr><td>Training data</td><td>62 own close-ups</td><td>62 own close-ups</td><td>3,655 images, 4 sources</td></tr>
+      <tr><td>Classes</td><td>hole, horizontal, vertical, line</td><td>same as v1</td><td>hole, tear, stain, loose thread</td></tr>
+      <tr><td>Model, epochs</td><td>YOLOv8-m, 150</td><td>YOLOv8-m, 150</td><td>YOLOv8-s, 80</td></tr>
+      <tr><td>Test images</td><td>7 (leaky split)</td><td>7 (leaky split)</td><td>363 (group-aware)</td></tr>
+      <tr><td>Validation mAP50</td><td>0.373</td><td>0.126</td><td class="best">0.542</td></tr>
+      <tr><td>Test mAP50</td><td>0.050</td><td>0.327</td><td class="best">0.478</td></tr>
+      <tr><td>Test mAP50-95</td><td>0.006</td><td>0.175</td><td class="best">0.220</td></tr>
+      <tr><td>Test precision / recall</td><td>0.562 / 0.167</td><td>0.986 / 0.250</td><td>0.597 / 0.446</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="tbl"><table>
+      <thead><tr><th>v3 test mAP50 by class</th><th>mAP50</th></tr></thead>
+      <tbody>
+        <tr><td>Hole</td><td>0.404</td></tr>
+        <tr><td>Tear</td><td>0.363</td></tr>
+        <tr><td>Stain</td><td>0.506</td></tr>
+        <tr><td>Loose thread</td><td>0.642</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>v3 test mAP50 by source</th><th>mAP50</th></tr></thead>
+      <tbody>
+        <tr><td>TILDA fabric close-ups</td><td>0.794</td></tr>
+        <tr><td>Textile Damage Identifier</td><td>0.698</td></tr>
+        <tr><td>Own close-ups (hole 0.995)</td><td>0.623</td></tr>
+        <tr><td>Defect-Clothes (worn garments)</td><td>0.216</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Defects found on test garments (C)</th><th>v1</th><th>v2</th><th>v3</th></tr></thead>
+    <tbody>
+      <tr><td>Garments with ≥1 defect</td><td>–</td><td>55.9%</td><td>52.8%</td></tr>
+      <tr><td>Mean defects per garment</td><td>0.48</td><td>0.62</td><td>0.57</td></tr>
+      <tr><td>Most defects on one garment</td><td>8</td><td>16</td><td>3</td></tr>
+      <tr><td>Mean defect area coverage</td><td>0.375</td><td>0.398</td><td>0.288</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The v1 and v2 test scores come from only 7 images whose flipped copies also appeared in training, so they are not reliable. v3 is the first trustworthy defect measurement. Its weakest source, Defect-Clothes, shows whole garments being worn, which is the scale that matters most for sorting.</p>
+</section>
+
+<section>
+  <h2><span class="stage">S5</span>FCCM (denim context)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Test set C</th><th>v1</th><th>v2</th><th>v3</th></tr></thead>
+    <tbody>
+      <tr><td>Garments where FCCM activated</td><td>2.8%</td><td>2.4%</td><td>2.9%</td></tr>
+      <tr><td>Denim F1 from Stage 2 (trigger quality)</td><td>0.820</td><td>0.843</td><td class="best">0.855</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Denim makes up 7% of test garments (322 of 4,473 with fabric labels in v2/v3). FCCM is triggered by a high predicted denim probability, so its accuracy follows Stage 2's denim F1.</p>
+</section>
+
+<section>
+  <h2><span class="stage">S6</span>Severity score</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Test set C</th><th>v1</th><th>v2</th><th>v3</th></tr></thead>
+    <tbody>
+      <tr><td>Mean severity S (0–1)</td><td>0.255</td><td>0.293</td><td>0.247</td></tr>
+      <tr><td>Highest severity</td><td>0.793</td><td>0.884</td><td>0.828</td></tr>
+      <tr class="group"><td colspan="4">Sorting with severity tiers alone</td></tr>
+      <tr><td class="sub">Accuracy</td><td class="best">0.533</td><td>0.440</td><td>0.457</td></tr>
+      <tr><td class="sub">Balanced accuracy</td><td class="best">0.272</td><td>0.257</td><td>0.231</td></tr>
+      <tr><td class="sub">Macro-F1</td><td class="best">0.168</td><td>0.148</td><td>0.151</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">On its own, the severity formula sorts worse than always answering "Reuse" (macro-F1 0.19). It is useful as an input to Stage 7, not as the final rule.</p>
+</section>
+
+<section>
+  <h2><span class="stage">S7</span>Decision engine (XGBoost + SHAP)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Test set C</th><th>v1</th><th>v2</th><th>v3</th></tr></thead>
+    <tbody>
+      <tr><td>Trees learnt</td><td>1</td><td>50 (folds 21–60)</td><td>50 (folds 25–57)</td></tr>
+      <tr><td>Input features</td><td>16</td><td>24</td><td>24</td></tr>
+      <tr><td>Accuracy</td><td>0.404</td><td>0.803</td><td class="best">0.819</td></tr>
+      <tr><td>Balanced accuracy</td><td>0.265</td><td>0.295</td><td class="best">0.332</td></tr>
+      <tr><td>Macro-F1</td><td>0.148</td><td>0.225</td><td class="best">0.239</td></tr>
+      <tr class="group"><td colspan="4">Per-category F1 (recall)</td></tr>
+      <tr><td class="sub">Reuse</td><td>0.569 (0.42)</td><td>0.889 (0.85)</td><td class="best">0.900 (0.87)</td></tr>
+      <tr><td class="sub">Downcycle</td><td>0.144 (0.30)</td><td>0.179 (0.28)</td><td class="best">0.184 (0.25)</td></tr>
+      <tr><td class="sub">Upcycle</td><td>0.027 (0.34)</td><td>0.055 (0.05)</td><td class="best">0.110 (0.21)</td></tr>
+      <tr><td class="sub">Energy Recovery</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+      <tr class="group"><td colspan="4">Human review (confidence below 0.60)</td></tr>
+      <tr><td class="sub">Sent to review</td><td>100%</td><td class="best">74%</td><td>79%</td></tr>
+      <tr><td class="sub">Auto-sorted share</td><td>0%</td><td class="best">26%</td><td>21%</td></tr>
+      <tr><td class="sub">Accuracy on auto-sorted items</td><td>–</td><td>97.7%</td><td class="best">98.1%</td></tr>
+      <tr class="group"><td colspan="4">Baselines on the same test set</td></tr>
+      <tr><td class="sub">Always "Reuse": accuracy / macro-F1</td><td>0.891 / 0.188</td><td>0.919 / 0.192</td><td>0.919 / 0.192</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">v1's XGBoost stopped after a single tree, so nothing cleared the confidence threshold. From v2 on it uses 5-fold cross-validation and tuned class multipliers. Accuracy stays below the always-Reuse baseline because the model trades some Reuse accuracy for finding rare classes. Macro-F1 and balanced accuracy are the fairer measures.</p>
+</section>
+
+<section>
+  <h2>New in v3: Reuse vs. not-Reuse, and auto-accept</h2>
+  <div class="cols">
+    <div class="tbl"><table>
+      <thead><tr><th>Binary: Reuse vs. not</th><th>AUC</th><th>Bal. acc</th></tr></thead>
+      <tbody>
+        <tr><td>Stage-2 usage head alone</td><td>0.611</td><td>–</td></tr>
+        <tr><td>Full DATRACS (threshold from set B)</td><td class="best">0.676</td><td class="best">0.622</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Auto-accept as Reuse if P ≥</th><th>Share</th><th>Precision</th></tr></thead>
+      <tbody>
+        <tr><td>0.5</td><td>40.3%</td><td>96.4%</td></tr>
+        <tr><td>0.6</td><td>21.2%</td><td>98.2%</td></tr>
+        <tr><td>0.7</td><td>10.0%</td><td>99.8%</td></tr>
+        <tr><td>Accept everything (base rate)</td><td>100%</td><td>91.9%</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Coverage curve: auto-sort the most confident share</th><th>10%</th><th>20%</th><th>30%</th><th>50%</th><th>70%</th><th>100%</th></tr></thead>
+    <tbody>
+      <tr><td>4-class accuracy</td><td>0.996</td><td>0.983</td><td>0.972</td><td>0.941</td><td>0.900</td><td>0.819</td></tr>
+      <tr><td>4-class macro-F1</td><td>0.200</td><td>0.198</td><td>0.197</td><td>0.220</td><td>0.239</td><td>0.239</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The practical result is the auto-accept curve: the pipeline can clear one garment in five as Reuse at 98% precision and send the rest to a human sorter.</p>
+</section>
+
+<section class="key">
+  <h2>Summary</h2>
+  <ul>
+    <li><b>Improved every version:</b> fabric recognition (macro-F1 0.35 → 0.39 → 0.43), final decision macro-F1 (0.15 → 0.23 → 0.24) and balanced accuracy (0.27 → 0.30 → 0.33).</li>
+    <li><b>Biggest single gain:</b> the defect detector, from a 62-image set with an unreliable test to 3,655 images with test mAP50 0.48.</li>
+    <li><b>Fixed in v2:</b> the decision engine no longer sends 100% of items to review; about a quarter are auto-sorted at about 98% accuracy.</li>
+    <li><b>Still weak:</b> rare categories (Upcycle, Energy Recovery), Stage 3 TPF (constant), and defects on whole worn garments (mAP50 0.22).</li>
+    <li><b>Known v3 issue:</b> the usage head collapsed to Reuse, which limited the Stage 7 gain and made the enhanced-vs-plain choice unreliable. Fix planned for v4.</li>
+  </ul>
+</section>
+
+<footer>Sources: v1 Colab notebook outputs; Kaggle runs notebook6ceecc0337 (v2.1) and notebook41226f7a62 (v3.0), 30 Oct 2026. Stage 3–6 statistics computed from each run's saved test-set features.</footer>
+
+</main>
+</body>
+</html>
