@@ -1,0 +1,18 @@
+Merges your annotated close-ups with three public defect datasets into one YOLO dataset for DATRACS v2 Stage 4.
+
+Sources (read straight from the zips, nothing is executed from them):
+  own   data/defects_yolo.zip                                   62 phone close-ups incl. _h/_v flips (v1 dataset;
+                                                                a photo and its flips share the original's v1 split,
+                                                                fixing v1's flip leakage across train/val/test)
+  dc    data/defect_sources/Defect-Clothes.v3i.yolov8.zip       1482 garment photos, CC BY 4.0 (hawadz, Roboflow)
+  td    data/defect_sources/Textile Damage Identifier.v3i.yolov8.zip  183 photos x 3 augmented copies, CC BY 4.0
+  tl    data/defect_sources/TILDA-OBB.zip                       1562 TILDA fabric images, oriented boxes, CC BY 4.0
+
+Unified classes: 0 hole, 1 tear, 2 stain, 3 loose thread.
+Leakage control: augmented copies (same Roboflow source name) and near-duplicate images (across all sources) are
+grouped, and whole groups are assigned to one split (80/10/10 per source, seed 42). A near-duplicate needs both a
+close 64-bit dHash (Hamming <= 5) and a near-identical 16x16 thumbnail (mean abs. difference < 6 grey levels): the
+hash alone chains hundreds of plain, similar-looking TILDA fabrics into one group.
+
+Output: data/defects_v2_yolo/ (+ .zip for Kaggle) with the same layout as data/defects_yolo.zip.
+Usage: python scripts/prepare_defects_v2.py

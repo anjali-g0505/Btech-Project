@@ -1,0 +1,5 @@
+path: .
+train: images/train
+val: images/val
+test: images/test
+names: {0: 'hole', 1: 'tear', 2: 'stain', 3: 'loose thread'}
