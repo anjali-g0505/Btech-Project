@@ -1,0 +1,8 @@
+.venv/
+runs/
+__pycache__/
+.ipynb_checkpoints/
+*.pt
+data/zenodo/
+data/zenodo_v4/
+overnight/logs/
